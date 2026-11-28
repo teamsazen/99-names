@@ -10,7 +10,7 @@
 ## Build and website
 - `cd native`: `./gradlew :app:assembleDebug` (debug APK), `testDebugUnitTest` (data tests), `:app:bundleRelease` (Play AAB, signed with the upload key from `key.properties`; without it the debug key and no analytics). JDK 17+ and the Android SDK.
 - Code: `data/Names.kt` (the Names), `screens/` (Home, Name, Settings), `ui/` (theme, icons, widgets), `Actions.kt` (share, rate, links), `Analytics.kt` (events).
-- `website/` (99.teamsazen.com, Cloudflare Pages): `node build.mjs` fills `src/index.html` from `Names.kt`, writes a page per Name at `/names/<name>`, `sitemap.xml`, and copies `public/` and `docs/` (privacy, terms). Deploy with `npm run deploy`. Everything is self-hosted. Kept minimal like urduquran.teamsazen.com (no FAQ, gallery or tech section). Its phones are real captures in the real frame: `website/scripts/phones.sh` (from `store/listing/ready/`).
+- `website/` (99.teamsazen.com, Cloudflare Pages): `node build.mjs` fills `src/index.html` from `Names.kt`, writes a page per Name at `/names/<name>`, `sitemap.xml`, and copies `public/` and `docs/` (privacy, terms). Name, privacy and terms pages get the home page's header and footer at build, so edit them only in `src/index.html`. Deploy with `npm run deploy`. Everything is self-hosted. Kept minimal like urduquran.teamsazen.com (no FAQ, gallery or tech section). Its phones are real captures in the real frame: `website/scripts/phones.sh` (from `store/listing/ready/`).
 - The README is for users: what the app does, screenshots, privacy, credits, licence. Technical notes go here, not there.
 
 ## tool/ and store/

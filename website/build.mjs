@@ -78,14 +78,6 @@ const template = await readFile(path.join(here, 'src/index.html'), 'utf8');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(path.join(here, 'public'), dist, { recursive: true });
-// The privacy policy has one source, docs/privacy-policy/, published with the Cloudflare website.
-await mkdir(path.join(dist, 'privacy'), { recursive: true });
-const privacy = await readFile(path.join(here, '..', 'docs/privacy-policy/index.html'), 'utf8');
-await writeFile(path.join(dist, 'privacy/index.html'), bust(privacy));
-// The terms live beside it in docs/terms/ and are published at /terms/.
-await mkdir(path.join(dist, 'terms'), { recursive: true });
-const terms = await readFile(path.join(here, '..', 'docs/terms/index.html'), 'utf8');
-await writeFile(path.join(dist, 'terms/index.html'), bust(terms));
 const home = bust(template
   .replace('{{NAMES}}', grid)
   .replace(/\{\{PHONE (\w+) ([\w-]+) "([^"]*)"( eager)?\}\}/g, phone));
@@ -96,8 +88,20 @@ await writeFile(path.join(dist, 'index.html'), home);
 // that point at home sections get a leading slash.
 const take = (re) => home.match(re)?.[0] ?? (() => { throw new Error(`Missing ${re} in index.html`); })();
 const symbols = take(/<svg width="0" height="0"[\s\S]*?<\/svg>/);
-const header = take(/<header class="pill-wrap">[\s\S]*?<\/header>/).replace(/href="#/g, 'href="/#');
+const header = take(/<header class="pill-wrap">[\s\S]*?<\/header>/).replace(/<a href="#/g, '<a href="/#');
 const footer = take(/<footer class="foot">[\s\S]*?<\/footer>/);
+// The privacy policy (docs/privacy-policy/) and terms (docs/terms/) are published at
+// /privacy/ and /terms/ with the home page's symbols, header and footer, so they never drift.
+const shared = (html) => html
+  .replace(/<svg width="0" height="0"[\s\S]*?<\/svg>/, symbols)
+  .replace(/<header class="pill-wrap">[\s\S]*?<\/header>/, header)
+  .replace(/<footer class="foot">[\s\S]*?<\/footer>/, footer);
+for (const [src, out] of [['privacy-policy', 'privacy'], ['terms', 'terms']]) {
+  await mkdir(path.join(dist, out), { recursive: true });
+  const html = shared(await readFile(path.join(here, '..', 'docs', src, 'index.html'), 'utf8'));
+  await writeFile(path.join(dist, out, 'index.html'), bust(html));
+  await writeFile(path.join(here, '..', 'docs', src, 'index.html'), html);
+}
 const page = await readFile(path.join(here, 'src/name.html'), 'utf8');
 await mkdir(path.join(dist, 'names'), { recursive: true });
 const clip = (s, max) => (s.length <= max ? s : `${s.slice(0, s.lastIndexOf(' ', max - 1))}…`);
