@@ -23,7 +23,7 @@
 - [ ] I used the change in the app myself
 - [ ] Every screen I touched looks right in light and dark
 - [ ] I did not change how favourites and settings are saved
-- [ ] Changed text? I ran `python3 tool/subset_fonts.py`
+- [ ] Changed text? I ran `python3 native/tool/subset_fonts.py`
 - [ ] No new libraries, and still exactly 99 Names in order
 
 ## Screenshots

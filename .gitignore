@@ -23,11 +23,8 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
-# Full source fonts; download them as described in tool/fonts_src/README.md
-/tool/fonts_src/*.ttf
-
-# Social post plan (local only)
-/LINKEDIN-POSTS.md
+# Full source fonts; download them as described in native/tool/fonts_src/README.md
+/native/tool/fonts_src/*.ttf
 
 # Firebase config (project keys); kept out of this public repo. Builds work
 # without them, just with analytics off.

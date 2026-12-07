@@ -43,8 +43,8 @@ and ask. That saves your time and ours.
    - exactly **99 Names, in their order** (`data/Names.kt`; the tests check it)
    - the way settings and favourites are saved, so updates keep each user's data
    - colours from the app's palette and the app's own fonts
-4. **Changed any text?** Run `python3 tool/subset_fonts.py` (see
-   [`tool/fonts_src/README.md`](tool/fonts_src/README.md)), or new letters will
+4. **Changed any text?** Run `python3 native/tool/subset_fonts.py` (see
+   [`native/tool/fonts_src/README.md`](native/tool/fonts_src/README.md)), or new letters will
    be missing from the fonts.
 5. **One change per pull request**, small and focused.
 

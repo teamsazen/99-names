@@ -2,10 +2,10 @@
 
 Run after changing any text in the app (native/) or the website's Arabic or Urdu:
     pip install fonttools uharfbuzz brotli
-    python3 tool/subset_fonts.py
+    python3 native/tool/subset_fonts.py
 
-Full source fonts are not committed; download them into tool/fonts_src/
-(see tool/fonts_src/README.md). Writes:
+Full source fonts are not committed; download them into native/tool/fonts_src/
+(see native/tool/fonts_src/README.md). Writes:
 - native/app/src/main/res/font/: google_sans_*.ttf, harmattan.ttf, nastaleeq.ttf
 - website/public/fonts/: harmattan.woff2, nastaleeq.ttf
 (the website's google-sans.woff2 is a full copy and is left alone)
@@ -19,8 +19,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-root = pathlib.Path(__file__).resolve().parent.parent
-src = root / "tool" / "fonts_src"
+root = pathlib.Path(__file__).resolve().parents[2]
+src = root / "native" / "tool" / "fonts_src"
 app_fonts = root / "native" / "app" / "src" / "main" / "res" / "font"
 web_fonts = root / "website" / "public" / "fonts"
 

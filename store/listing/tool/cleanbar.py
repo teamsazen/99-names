@@ -15,7 +15,7 @@ BAR = 92  # status bar height in px on a 1080x2400 / 480dpi screen
 EXTRA = 28  # extra band above the app
 HANDLE = (351, 2372, 729, 2384)  # gesture handle pill: x0, y0, x1, y1
 LEFT, RIGHT, MID = 64, 1016, 72  # time's left edge, battery's right edge, vertical centre
-FONT = Path(__file__).resolve().parents[3] / "tool/fonts_src/GoogleSans[GRAD,opsz,wght].ttf"
+FONT = Path(__file__).resolve().parents[3] / "native/tool/fonts_src/GoogleSans[GRAD,opsz,wght].ttf"
 S = 4  # draw supersampled, then shrink for clean edges
 
 

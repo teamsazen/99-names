@@ -2,7 +2,7 @@
 
 The full fonts are large (Jameel Noori Nastaleeq alone is 10.5 MB), so they
 are not committed. Download them into this folder with these exact names, then
-run `python3 tool/subset_fonts.py`:
+run `python3 native/tool/subset_fonts.py`:
 
 | File | Source |
 |---|---|

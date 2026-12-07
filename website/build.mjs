@@ -90,7 +90,7 @@ const take = (re) => home.match(re)?.[0] ?? (() => { throw new Error(`Missing ${
 const symbols = take(/<svg width="0" height="0"[\s\S]*?<\/svg>/);
 const header = take(/<header class="pill-wrap">[\s\S]*?<\/header>/).replace(/<a href="#/g, '<a href="/#');
 const footer = take(/<footer class="foot">[\s\S]*?<\/footer>/);
-// The privacy policy (docs/privacy-policy/) and terms (docs/terms/) are published at
+// The privacy policy (legal/privacy-policy/) and terms (legal/terms/) are published at
 // /privacy/ and /terms/ with the home page's symbols, header and footer, so they never drift.
 const shared = (html) => html
   .replace(/<svg width="0" height="0"[\s\S]*?<\/svg>/, symbols)
@@ -98,9 +98,9 @@ const shared = (html) => html
   .replace(/<footer class="foot">[\s\S]*?<\/footer>/, footer);
 for (const [src, out] of [['privacy-policy', 'privacy'], ['terms', 'terms']]) {
   await mkdir(path.join(dist, out), { recursive: true });
-  const html = shared(await readFile(path.join(here, '..', 'docs', src, 'index.html'), 'utf8'));
+  const html = shared(await readFile(path.join(here, 'legal', src, 'index.html'), 'utf8'));
   await writeFile(path.join(dist, out, 'index.html'), bust(html));
-  await writeFile(path.join(here, '..', 'docs', src, 'index.html'), html);
+  await writeFile(path.join(here, 'legal', src, 'index.html'), html);
 }
 const page = await readFile(path.join(here, 'src/name.html'), 'utf8');
 await mkdir(path.join(dist, 'names'), { recursive: true });
