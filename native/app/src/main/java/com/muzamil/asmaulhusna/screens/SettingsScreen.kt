@@ -29,7 +29,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +46,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.muzamil.asmaulhusna.Actions
+import com.muzamil.asmaulhusna.Analytics
+import com.muzamil.asmaulhusna.Daily
+import com.muzamil.asmaulhusna.LauncherIcon
+import com.muzamil.asmaulhusna.AppActivity
 import com.muzamil.asmaulhusna.LocalNavigator
 import com.muzamil.asmaulhusna.LocalThemeReveal
 import com.muzamil.asmaulhusna.R
@@ -73,7 +80,7 @@ import com.muzamil.asmaulhusna.ui.rowButton
 import com.muzamil.asmaulhusna.ui.style
 import com.muzamil.asmaulhusna.ui.urduStyle
 
-const val APP_VERSION = "2.0.1"
+const val APP_VERSION = "2.1.0"
 
 private data class OtherApp(val name: String, val tagline: String, val icon: Int, val packageName: String)
 
@@ -102,7 +109,6 @@ fun SettingsScreen() {
     val p = palette
     val nav = LocalNavigator.current
     val context = LocalContext.current
-    val switchTheme = LocalThemeReveal.current
     val list = rememberLazyListState()
     val raised by remember { derivedStateOf { list.firstVisibleItemIndex > 1 || (list.firstVisibleItemIndex == 1 && list.firstVisibleItemScrollOffset > 60) } }
     val side = r(16f)
@@ -114,24 +120,8 @@ fun SettingsScreen() {
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = side)) {
             item { Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)); Spacer(Modifier.height(58.dp)) }
             item { Box(Modifier.padding(start = 4.dp, bottom = 20.dp)) { LargeTitle("Settings") } }
-            item { BrandCard(); gap() }
-            item {
-                SectionLabel("Appearance")
-                SegmentedControl(
-                    ThemeMode.entries, Settings.themeMode, { switchTheme(it) },
-                    height = 68.dp, background = p.surface, thumb = p.accentDeep,
-                ) { mode, selected ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        AppIcon(
-                            when (mode) { ThemeMode.System -> Glyph.Auto; ThemeMode.Light -> Glyph.Sun; ThemeMode.Dark -> Glyph.Moon },
-                            if (selected) p.accent else p.muted, 20.dp,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Txt(mode.name, style(13.5.sp, if (selected) p.title else p.muted, if (selected) FontWeight.Bold else FontWeight.Medium))
-                    }
-                }
-                gap()
-            }
+            item { AppearanceSection(); gap() }
+            item { ReminderSection(); gap() }
             item {
                 GroupedSection("Show on cards", rows = listOf(
                     { SwitchRow("Transliteration", "Ar-Rahman", false, Settings.showTransliteration, Settings::setShowTransliteration) },
@@ -170,13 +160,13 @@ fun SettingsScreen() {
                         LinkRow(app.name, app.tagline, {
                             Image(
                                 painterResource(app.icon), null,
-                                Modifier.size(42.dp).clip(RoundedCornerShape(AppRadius.icon)),
+                                Modifier.size(42.dp).clip(RoundedCornerShape(32)),
                                 contentScale = ContentScale.Crop,
                             )
                         }, Glyph.External) { Actions.openStore(context, app.packageName) }
                     }
                 } + listOf<@Composable () -> Unit>({
-                    LinkRow("Our website", "All our apps and games · teamsazen.com", { SazenTile(42.dp) }, Glyph.External) {
+                    LinkRow("Our Website", "All our apps and games · teamsazen.com", { SazenTile(42.dp) }, Glyph.External) {
                         Actions.openSazen(context, "settings_row")
                     }
                 }))
@@ -186,60 +176,146 @@ fun SettingsScreen() {
                 GroupedSection("Legal", dividerIndent = 60.dp, rows = listOf(
                     { LinkRow("Privacy Policy", "What the app keeps and why", { IconTile(Glyph.Shield, p.accent) }, Glyph.External) { Actions.openPage(context, "/privacy/") } },
                     { LinkRow("Terms & Conditions", "Using the app and its content", { IconTile(Glyph.Document, p.accent) }, Glyph.External) { Actions.openPage(context, "/terms/") } },
+                    { LinkRow("Licences & credits", "Fonts and open source licences", { IconTile(Glyph.Book, p.accent) }) { nav.push(Route.Licences) } },
                 ))
-                gap()
             }
             item {
-                GroupedSection("Fonts & credits", rows = fontCredits.map { c ->
-                    @Composable { CreditRow(c) }
-                } + listOf<@Composable () -> Unit>({ LinkRow("Open Source Licences", null, null) { nav.push(Route.Licences) } }))
+                PoweredBy { Actions.openSazen(context, "powered_by") }
+                Txt(
+                    "Version $APP_VERSION", style(12.5.sp, p.faint, align = androidx.compose.ui.text.style.TextAlign.Center).copy(fontFeatureSettings = "tnum"),
+                    Modifier.fillMaxWidth(),
+                )
             }
-            item { PoweredBy { Actions.openSazen(context, "powered_by") } }
             item { Spacer(Modifier.height(24.dp)); Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
         }
         GlassBar(raised, "Settings", leading = { CircleButton(Glyph.Back, "Back") { nav.pop() } })
     }
 }
 
-/** Ink brand card: the app icon, name, version and promise. */
+/** Appearance: the theme (System, Light, Dark) and the launcher icon (Dark, Light, Emerald, Gold) in one card. */
 @Composable
-private fun BrandCard() {
+private fun AppearanceSection() {
     val p = palette
-    Card(Modifier.fillMaxWidth(), color = p.hero) {
-        Column(Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppLogo(56.dp, AppRadius.tile)
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Txt("99 Names", style(20.sp, p.onHero, FontWeight.Bold, letterSpacing = (-.5).sp))
-                    Txt("Version $APP_VERSION", style(13.sp, p.heroMuted).copy(fontFeatureSettings = "tnum"))
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-            Txt("The 99 beautiful names of Allah with transliteration and English and Urdu meanings.", style(14.5.sp, p.onHero, lineHeight = 22.sp))
-            Spacer(Modifier.height(12.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (label in listOf("Works offline", "No account", "No ads")) {
-                    Row(
-                        Modifier.clip(RoundedCornerShape(50)).background(p.onHero.copy(alpha = .08f)).padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.logoInk))
-                        Spacer(Modifier.width(7.dp))
-                        Txt(label, style(12.5.sp, p.onHero, FontWeight.SemiBold))
+    val context = LocalContext.current
+    val switchTheme = LocalThemeReveal.current
+    var current by remember { mutableStateOf(LauncherIcon.chosen(context)) }
+    SectionLabel("Appearance")
+    Card(Modifier.fillMaxWidth()) {
+        Column {
+            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 14.dp)) {
+                Txt("Theme", style(15.5.sp, p.title, FontWeight.SemiBold), Modifier.padding(start = 4.dp, bottom = 10.dp))
+                SegmentedControl(
+                    ThemeMode.entries, Settings.themeMode, { switchTheme(it) },
+                    height = 64.dp, background = p.background, thumb = p.accentDeep,
+                ) { mode, selected ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        AppIcon(
+                            when (mode) { ThemeMode.System -> Glyph.Auto; ThemeMode.Light -> Glyph.Sun; ThemeMode.Dark -> Glyph.Moon },
+                            if (selected) p.accent else p.muted, 20.dp,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Txt(mode.name, style(13.5.sp, if (selected) p.title else p.muted, if (selected) FontWeight.Bold else FontWeight.Medium))
                     }
                 }
+            }
+            Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(.5.dp).background(p.border))
+            Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 14.dp)) {
+                Txt("App icon", style(15.5.sp, p.title, FontWeight.SemiBold), Modifier.padding(start = 10.dp, bottom = 8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    for (icon in LauncherIcon.entries) {
+                        val selected = icon == current
+                        Column(
+                            Modifier.clip(RoundedCornerShape(AppRadius.tile)).rowButton {
+                                if (!selected) {
+                                    LauncherIcon.pending = icon
+                                    current = icon
+                                    Toast.show("${icon.name} icon: it changes when you leave the app")
+                                }
+                            }.padding(horizontal = 4.dp, vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                Modifier.size(62.dp).clip(RoundedCornerShape(20.dp))
+                                    .background(if (selected) p.accent else Color.Transparent).padding(3.dp)
+                                    .clip(RoundedCornerShape(17.dp)).background(p.surface).padding(3.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { AppLogo(50.dp, 14.dp, bg = icon.background, ink = icon.ink) }
+                            Spacer(Modifier.height(8.dp))
+                            Txt(icon.name, style(13.5.sp, if (selected) p.title else p.muted, if (selected) FontWeight.Bold else FontWeight.Medium))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Txt(
+                    "The new icon appears when you leave the app. If 99 Names was on your home screen, you may need to add it there again.",
+                    style(12.5.sp, p.muted, lineHeight = 18.sp, align = androidx.compose.ui.text.style.TextAlign.Center),
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                )
             }
         }
     }
 }
 
-/** The Sazen "S" on an ink tile, the same shape as the other apps' icons. */
+/** "7:00 AM" (or "07:00" with a 24-hour clock) for [minutes] after midnight. */
+private fun timeLabel(context: android.content.Context, minutes: Int): String {
+    val c = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minutes / 60)
+        set(java.util.Calendar.MINUTE, minutes % 60)
+    }
+    return android.text.format.DateFormat.getTimeFormat(context).format(c.time)
+}
+
+/** Daily reminder: on or off, its time, and a way to allow notifications if they are off. */
+@Composable
+private fun ReminderSection() {
+    val p = palette
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(Daily.canNotify(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = Daily.canNotify(context)
+        onPauseOrDispose { }
+    }
+    val time = timeLabel(context, Settings.reminderMinutes)
+    fun setOn(on: Boolean) {
+        Settings.setReminder(on)
+        Analytics.log(if (on) "reminder_on" else "reminder_off")
+        Daily.schedule(context)
+        if (on && !Daily.canNotify(context)) (context as? AppActivity)?.requestNotifications()
+    }
+    val rows = mutableListOf<@Composable () -> Unit>(
+        { SwitchRow("Name of the day", if (Settings.reminder) "A reminder every day at $time" else "Off", false, Settings.reminder, ::setOn) },
+    )
+    if (Settings.reminder) {
+        rows += {
+            LinkRow("Time", time, null) {
+                android.app.TimePickerDialog(
+                    context,
+                    if (p.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert,
+                    { _, h, m ->
+                        Settings.setReminderMinutes(h * 60 + m)
+                        Analytics.log("reminder_time", "hour" to h)
+                        Daily.schedule(context)
+                    },
+                    Settings.reminderMinutes / 60, Settings.reminderMinutes % 60,
+                    android.text.format.DateFormat.is24HourFormat(context),
+                ).show()
+            }
+        }
+        if (!allowed) rows += {
+            LinkRow("Notifications are off", "Tap to allow them, or the reminder can't appear", null) {
+                (context as? AppActivity)?.requestNotifications()
+            }
+        }
+    }
+    GroupedSection("Daily reminder", dividerIndent = 16.dp, rows = rows)
+}
+
+/** The Sazen "S" in a colourless tile the size of the other apps' icons. */
 @Composable
 private fun SazenTile(size: Dp) {
     val p = palette
-    Box(Modifier.size(size).clip(RoundedCornerShape(AppRadius.icon)).background(p.hero), contentAlignment = Alignment.Center) {
-        Image(painterResource(R.drawable.sazen_logo), null, Modifier.size(size * .56f), colorFilter = ColorFilter.tint(p.onHero))
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.sazen_logo), null, Modifier.size(size * .56f), colorFilter = ColorFilter.tint(p.title))
     }
 }
 
@@ -323,7 +399,7 @@ private fun CreditRow(c: FontCredit) {
     }
 }
 
-/** Open source licences: the bundled font's licence and the libraries the app uses. */
+/** Licences & credits: the fonts and where they come from, the libraries, and the licence texts. */
 @Composable
 fun LicencesScreen() {
     val p = palette
@@ -337,7 +413,11 @@ fun LicencesScreen() {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = r(16f))) {
             item { Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)); Spacer(Modifier.height(58.dp)) }
-            item { Box(Modifier.padding(start = 4.dp, bottom = 20.dp)) { LargeTitle("Licences") } }
+            item { Box(Modifier.padding(start = 4.dp, bottom = 20.dp)) { LargeTitle("Licences & credits") } }
+            item {
+                GroupedSection("Fonts", rows = fontCredits.map { c -> @Composable { CreditRow(c) } })
+                Spacer(Modifier.height(28.dp))
+            }
             item {
                 GroupedSection("Libraries", rows = listOf(
                     "Jetpack Compose, AndroidX" to "Apache License 2.0 · The Android Open Source Project",
@@ -348,19 +428,19 @@ fun LicencesScreen() {
                 Spacer(Modifier.height(28.dp))
             }
             item {
-                GroupedSection("Google Sans", rows = listOf {
+                GroupedSection("Google Sans licence", rows = listOf {
                     Txt(ofl, style(12.5.sp, p.body, lineHeight = 18.sp), Modifier.padding(16.dp))
                 })
                 Spacer(Modifier.height(28.dp))
             }
             item {
-                GroupedSection("Harmattan", rows = listOf {
+                GroupedSection("Harmattan licence", rows = listOf {
                     Txt(oflArabic, style(12.5.sp, p.body, lineHeight = 18.sp), Modifier.padding(16.dp))
                 })
             }
             item { Spacer(Modifier.height(32.dp)); Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
         }
-        GlassBar(raised, "Licences", leading = { CircleButton(Glyph.Back, "Back") { nav.pop() } })
+        GlassBar(raised, "Licences & credits", leading = { CircleButton(Glyph.Back, "Back") { nav.pop() } })
     }
 }
 
