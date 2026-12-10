@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's preview in the widget picker, and what shows before its first update.
+     Launchers ignore app fonts in widgets, so the live widget (widget_name.xml) draws its
+     text as pictures instead. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/google_sans_bold"
+        android:letterSpacing="0.1"
+        android:maxLines="1"
+        android:text="NAME OF THE DAY"
+        android:textColor="@color/widget_gold"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/widget_arabic"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="56sp"
+        android:autoSizeMinTextSize="20sp"
+        android:autoSizeTextType="uniform"
+        android:fontFamily="@font/harmattan"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="الرَّحْمٰنُ"
+        android:textColor="@color/widget_gold"
+        android:textSize="40sp" />
+
+    <TextView
+        android:id="@+id/widget_transliteration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/google_sans_bold"
+        android:maxLines="1"
+        android:text="Ar-Rahman"
+        android:textColor="@color/widget_text"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/widget_english"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/google_sans_regular"
+        android:maxLines="1"
+        android:text="The Most Merciful"
+        android:textColor="@color/widget_muted"
+        android:textSize="13sp" />
+</LinearLayout>

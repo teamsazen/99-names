@@ -29,3 +29,13 @@ fun nameOfTheDay(now: Calendar = Calendar.getInstance()): DivineName {
     val day = utc.timeInMillis / 86_400_000L
     return names[(day % 99).toInt()]
 }
+
+/** The Name's page on the website, as website/build.mjs names it ("Al-Mu'min" -> "al-mumin"). */
+val DivineName.slug: String
+    get() {
+        fun of(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFKD)
+            .replace(Regex("[\\u0300-\\u036f]"), "").lowercase()
+            .replace(Regex("['’‘]"), "").replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        val s = of(transliteration)
+        return if (names.count { of(it.transliteration) == s } > 1) "$s-$number" else s
+    }

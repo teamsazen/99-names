@@ -62,6 +62,8 @@ import com.muzamil.asmaulhusna.screens.HomeScreen
 import com.muzamil.asmaulhusna.screens.LicencesScreen
 import com.muzamil.asmaulhusna.screens.NameScreen
 import com.muzamil.asmaulhusna.screens.SettingsScreen
+import com.muzamil.asmaulhusna.screens.TasbeehScreen
+import com.muzamil.asmaulhusna.screens.MemoriseScreen
 import com.muzamil.asmaulhusna.ui.AppFonts
 import com.muzamil.asmaulhusna.ui.AppMotion
 import com.muzamil.asmaulhusna.ui.LocalPalette
@@ -83,6 +85,8 @@ sealed interface Route {
     data class Name(val list: List<DivineName>, val index: Int, val prefix: String) : Route {
         override val key = "name-$prefix-${list[index].number}"
     }
+    data class Tasbeeh(val name: DivineName) : Route { override val key = "tasbeeh-${name.number}" }
+    data object Memorise : Route { override val key = "memorise" }
     data object Settings : Route { override val key = "settings" }
     data object Licences : Route { override val key = "licences" }
 }
@@ -144,7 +148,7 @@ object Toast {
     fun clear() { message = null }
 }
 
-/** Light status bar icons over the ink hero, the theme's own elsewhere. */
+/** Light status bar icons in dark mode, dark ones in light mode. */
 @Composable
 fun StatusBarIcons(lightIcons: Boolean) {
     val view = LocalView.current
@@ -190,6 +194,15 @@ fun AppRoot() {
     }
 
     LaunchedEffect(Unit) { Analytics.screen(Route.Home) }
+    // A Name opened from the reminder or the widget goes on top of Home.
+    val open = Daily.pendingOpen
+    LaunchedEffect(open) {
+        val (number, source) = open ?: return@LaunchedEffect
+        Daily.pendingOpen = null
+        while (nav.stack.size > 1) nav.pop()
+        Analytics.openName(number, source)
+        nav.push(Route.Name(com.muzamil.asmaulhusna.data.names, number - 1, source))
+    }
     BackHandler(nav.stack.size > 1) { nav.pop() }
 
     CompositionLocalProvider(
@@ -241,6 +254,8 @@ fun AppRoot() {
                                     when (route) {
                                         Route.Home -> HomeScreen()
                                         is Route.Name -> NameScreen(route)
+                                        is Route.Tasbeeh -> TasbeehScreen(route.name)
+                                        Route.Memorise -> MemoriseScreen()
                                         Route.Settings -> SettingsScreen()
                                         Route.Licences -> LicencesScreen()
                                     }

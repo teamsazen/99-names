@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Name of the day widget (NameWidget.kt). Launchers don't load an app's fonts in
+     widgets, so each line is a white picture of the text in the app's fonts, tinted here
+     with the widget_* colours (values and values-night): the launcher picks the light or
+     dark ones with the phone's mode. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/widget_label"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerInside"
+        android:tint="@color/widget_gold" />
+
+    <ImageView
+        android:id="@+id/widget_arabic"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scaleType="centerInside"
+        android:tint="@color/widget_gold" />
+
+    <ImageView
+        android:id="@+id/widget_transliteration"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerInside"
+        android:tint="@color/widget_text" />
+
+    <ImageView
+        android:id="@+id/widget_english"
+        android:layout_width="match_parent"
+        android:layout_height="19dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerInside"
+        android:tint="@color/widget_muted" />
+</LinearLayout>
