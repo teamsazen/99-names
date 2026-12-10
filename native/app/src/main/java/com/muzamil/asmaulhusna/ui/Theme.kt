@@ -20,7 +20,8 @@ import kotlin.math.min
 /**
  * Every colour the app paints with. One accent, locked: bronze-gold. It marks the
  * sacred text, the active state and the primary action. Neutrals carry the rest, and
- * the ink [hero] surface (the colour of the app icon) is the brand moment.
+ * the [hero] surface (the colour of the app icon: warm sand in light, ink in dark) is
+ * the brand moment. [logoInk] is the gold drawn on it.
  */
 @Immutable
 data class Palette(
@@ -40,8 +41,8 @@ data class Palette(
     val hero: Color,
     val onHero: Color,
     val heroMuted: Color,
-    val logoInk: Color = Color(0xFFD9BC89),
-    val logoBackground: Color = Color(0xFF101820),
+    val logoInk: Color,
+    val logoBackground: Color,
 ) {
     val gold get() = accent
 
@@ -60,9 +61,11 @@ data class Palette(
             muted = Color(0xFF7A7368),
             faint = Color(0xFFA9A195),
             shadow = Color(0x141A1712),
-            hero = Color(0xFF101820),
-            onHero = Color(0xFFF7F3EA),
-            heroMuted = Color(0xFFA9B2B9),
+            hero = Color(0xFFEDE5D5),
+            onHero = Color(0xFF1A1712),
+            heroMuted = Color(0xFF6F675B),
+            logoInk = Color(0xFF86622B),
+            logoBackground = Color(0xFFF4EEE2),
         )
         val Dark = Palette(
             dark = true,
@@ -81,6 +84,8 @@ data class Palette(
             hero = Color(0xFF16202A),
             onHero = Color(0xFFF7F3EA),
             heroMuted = Color(0xFFA9B2B9),
+            logoInk = Color(0xFFD9BC89),
+            logoBackground = Color(0xFF101820),
         )
     }
 }

@@ -276,7 +276,7 @@ fun SectionTitle(text: String, trailing: String? = null, modifier: Modifier = Mo
 
 // ---------- Buttons ----------
 
-/** Round icon button; [onHero] styles it for the ink hero. */
+/** Round icon button; [onHero] styles it for the hero header. */
 @Composable
 fun CircleButton(glyph: Glyph, description: String, onHero: Boolean = false, iconSize: Dp = 20.dp, onClick: () -> Unit) {
     val p = palette

@@ -32,10 +32,13 @@ private fun shade(c: Color, dl: Float): Color {
  * gold ring and the Urdu wordmark اسماء الحسنیٰ in a soft gold gradient.
  */
 @Composable
-fun AppLogo(size: Dp, radius: Dp, modifier: Modifier = Modifier) {
-    val p = palette
-    val bg = p.logoBackground
-    val ink = p.logoInk
+fun AppLogo(
+    size: Dp,
+    radius: Dp,
+    modifier: Modifier = Modifier,
+    bg: Color = palette.logoBackground,
+    ink: Color = palette.logoInk,
+) {
     Canvas(
         modifier.size(size).clip(RoundedCornerShape(radius))
             .semantics { contentDescription = "99 Names — Asmaul Husna" },
