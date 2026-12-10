@@ -31,6 +31,8 @@ object Analytics {
         val name = when (route) {
             Route.Home -> "home"
             is Route.Name -> "name"
+            is Route.Tasbeeh -> "tasbeeh"
+            Route.Memorise -> "memorise"
             Route.Settings -> "settings"
             Route.Licences -> "licences"
         }

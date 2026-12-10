@@ -36,6 +36,18 @@ object Settings {
     @set:JvmName("assignArabicScale")
     var arabicScale by mutableFloatStateOf(1f); private set
     var favourites by mutableStateOf(emptySet<Int>()); private set
+    /** Names marked "I know it" in Memorise. */
+    var learned by mutableStateOf(emptySet<Int>()); private set
+    /** Lifetime tasbeeh count per Name. */
+    var tasbeeh by mutableStateOf(emptyMap<Int, Int>()); private set
+    /** Tasbeeh target: 33, 99 or 100; 0 counts without a target. */
+    @set:JvmName("assignTasbeehTarget")
+    var tasbeehTarget by mutableIntStateOf(33); private set
+    /** Daily "Name of the day" notification, on by default, at [reminderMinutes] after midnight. */
+    @set:JvmName("assignReminder")
+    var reminder by mutableStateOf(true); private set
+    @set:JvmName("assignReminderMinutes")
+    var reminderMinutes by mutableIntStateOf(7 * 60); private set
 
     /** Bumped on every change, for screens that only need "something changed". */
     var version by mutableIntStateOf(0); private set
@@ -49,7 +61,23 @@ object Settings {
         gridLayout = bool("gridLayout") ?: true
         arabicScale = (double("arabicScale") ?: 1.0).toFloat()
         favourites = stringList("favourites").mapNotNull { it.toIntOrNull() }.toSet()
+        learned = stringList("learned").mapNotNull { it.toIntOrNull() }.filter { it in 1..99 }.toSet()
+        tasbeeh = stringList("tasbeeh").mapNotNull { e ->
+            val (n, c) = e.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            (n.toIntOrNull() ?: return@mapNotNull null) to (c.toIntOrNull() ?: return@mapNotNull null)
+        }.toMap()
+        tasbeehTarget = long("tasbeehTarget")?.toInt()?.takeIf { it in listOf(0, 33, 99, 100) } ?: 33
+        reminder = bool("reminder") ?: true
+        reminderMinutes = long("reminderMinutes")?.toInt()?.coerceIn(0, 24 * 60 - 1) ?: (7 * 60)
     }
+
+    fun setReminder(v: Boolean) { reminder = v; put { putBoolean(k("reminder"), v) } }
+    fun setReminderMinutes(v: Int) { reminderMinutes = v; put { putLong(k("reminderMinutes"), v.toLong()) } }
+
+    /** Whether the app has already asked for notification permission (asked once). */
+    var askedNotifications: Boolean
+        get() = bool("askedNotifications") ?: false
+        set(v) = put { putBoolean(k("askedNotifications"), v) }
 
     fun setThemeMode(mode: ThemeMode) { themeMode = mode; put { putLong(k("themeMode"), mode.ordinal.toLong()) } }
     fun setShowTransliteration(v: Boolean) { showTransliteration = v; put { putBoolean(k("showTransliteration"), v) } }
@@ -59,6 +87,23 @@ object Settings {
     fun setArabicScale(v: Float) { arabicScale = v; put { putString(k("arabicScale"), DOUBLE_PREFIX + v.toDouble()) } }
 
     fun isFavourite(number: Int) = number in favourites
+
+    fun setLearned(number: Int, known: Boolean) {
+        learned = if (known) learned + number else learned - number
+        putList("learned", learned.sorted().map { it.toString() })
+    }
+
+    fun resetLearned() { learned = emptySet(); putList("learned", emptyList()) }
+
+    fun addTasbeeh(number: Int, count: Int = 1) {
+        tasbeeh = tasbeeh + (number to (tasbeeh[number] ?: 0) + count)
+        putList("tasbeeh", tasbeeh.entries.sortedBy { it.key }.map { "${it.key}:${it.value}" })
+    }
+
+    fun setTasbeehTarget(v: Int) { tasbeehTarget = v; put { putLong(k("tasbeehTarget"), v.toLong()) } }
+
+    private fun putList(key: String, values: List<String>) =
+        put { putString(k(key), "$LIST_PREFIX!${JSONArray(values)}") }
 
     fun toggleFavourite(number: Int) {
         favourites = if (number in favourites) favourites - number else favourites + number

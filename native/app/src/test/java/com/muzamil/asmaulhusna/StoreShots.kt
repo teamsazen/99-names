@@ -50,6 +50,21 @@ class StoreShots {
     @Test fun nameDarkRahman() = shot("name-dark-rahman", true) { NameScreen(Route.Name(names, 0, "all")) }
     @Test fun searchDark() = shot("search-dark", true) { HomeScreen(initialQuery = "دینے") }
     @Test fun favouritesLight() = shot("favourites-light", false) { HomeScreen(initialFavourites = true) }
+    @Test fun tasbeehLight() = shot("tasbeeh-light", false) { com.muzamil.asmaulhusna.screens.TasbeehScreen(names[0]) }
+    @Test fun tasbeehDark() = shot("tasbeeh-dark", true) { com.muzamil.asmaulhusna.screens.TasbeehScreen(names[46]) }
+    @Test fun memoriseLight() = shot("memorise-light", false) { com.muzamil.asmaulhusna.screens.MemoriseScreen() }
+    @Test fun memoriseDark() = shot("memorise-dark", true) { com.muzamil.asmaulhusna.screens.MemoriseScreen() }
     @Test fun settingsLight() = shot("settings-light", false) { SettingsScreen() }
     @Test fun settingsDark() = shot("settings-dark", true) { SettingsScreen() }
+
+    /** The shared Name pictures, written to app/build/share-images/ to look at. */
+    @Test fun shareImages() {
+        val out = java.io.File("build/share-images").apply { mkdirs() }
+        for ((n, dark) in listOf(0 to false, 46 to true, 88 to false)) {
+            val image = NameImage.draw(paparazzi.context, names[n], if (dark) Palette.Dark else Palette.Light)
+            java.io.File(out, "name-${n + 1}-${if (dark) "dark" else "light"}.png").outputStream().use {
+                image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+    }
 }

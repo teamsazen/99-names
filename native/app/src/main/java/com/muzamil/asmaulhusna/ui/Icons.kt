@@ -32,6 +32,7 @@ import kotlin.math.sin
 enum class Glyph {
     Back, Forward, ChevronRight, Grid, List, Sliders, Search, Close, Heart, HeartFilled,
     Copy, Share, Star, Link, External, Sun, Moon, Auto, ArrowRight, Shield, Document,
+    Reset, Book, Beads,
 }
 
 @Composable
@@ -144,6 +145,22 @@ fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
                     cubicTo(7.9f, 19f, 5f, 15.8f, 5f, 11.5f); lineTo(5f, 6.2f); close()
                 }
                 drawPath(p, color, style = line); poly(9f, 12f, 11.2f, 14.2f, 15.2f, 10f)
+            }
+            Glyph.Reset -> {
+                drawArc(color, -30f, 290f, false, Offset(5f, 5f), Size(14f, 14f), style = line)
+                poly(19.5f, 4.5f, 18.6f, 8.6f, 14.6f, 7.8f)
+            }
+            Glyph.Book -> {
+                val left = Path().apply { moveTo(12f, 6.5f); cubicTo(10f, 5f, 7f, 4.6f, 3.5f, 5.2f); lineTo(3.5f, 18.2f); cubicTo(7f, 17.6f, 10f, 18f, 12f, 19.5f) }
+                val right = Path().apply { moveTo(12f, 6.5f); cubicTo(14f, 5f, 17f, 4.6f, 20.5f, 5.2f); lineTo(20.5f, 18.2f); cubicTo(17f, 17.6f, 14f, 18f, 12f, 19.5f) }
+                drawPath(left, color, style = line); drawPath(right, color, style = line); poly(12f, 6.5f, 12f, 19.5f)
+            }
+            Glyph.Beads -> {
+                for (i in 0 until 9) {
+                    val a = PI / 2 + (i + 1) * 2 * PI / 11
+                    drawCircle(color, 1.55f, Offset(12f + 6.6f * cos(a).toFloat(), 10.5f + 6.6f * sin(a).toFloat()))
+                }
+                poly(12f, 17.1f, 12f, 21.5f); drawCircle(color, 1.9f, Offset(12f, 17.1f))
             }
             Glyph.Document -> {
                 poly(14f, 3.5f, 7f, 3.5f, 5.5f, 5f, 5.5f, 19f, 7f, 20.5f, 17f, 20.5f, 18.5f, 19f, 18.5f, 8f, 14f, 3.5f, close = true)

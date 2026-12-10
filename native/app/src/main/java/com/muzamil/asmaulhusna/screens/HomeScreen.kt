@@ -86,7 +86,7 @@ import com.muzamil.asmaulhusna.ui.urduStyle
 import kotlinx.coroutines.launch
 
 /**
- * Home: a compact ink header (with today's name as one tappable card, and search
+ * Home: a compact hero header (with today's name as one tappable card, and search
  * opening right under it), then the All / Favourites filter and the grid of names
  * straight away. The verse closes the list.
  */
@@ -105,7 +105,7 @@ fun HomeScreen(
     var searching by rememberSaveable { mutableStateOf(initialQuery.isNotEmpty()) }
     var favouritesOnly by rememberSaveable { mutableStateOf(initialFavourites) }
     val listState = rememberLazyListState()
-    // The glass bar takes over once the ink header has scrolled away.
+    // The glass bar takes over once the hero header has scrolled away.
     val raised by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     val favs = Settings.favourites
@@ -131,7 +131,7 @@ fun HomeScreen(
     }
     BackHandler(searching) { endSearch() }
 
-    StatusBarIcons(lightIcons = !raised || p.dark)
+    StatusBarIcons(lightIcons = p.dark)
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), listState) {
@@ -144,6 +144,7 @@ fun HomeScreen(
                     onSearch = { if (searching) endSearch() else startSearch() },
                     onSettings = { nav.push(Route.Settings) },
                     onOpenToday = { open(names, today.number - 1, "day") },
+                    onMemorise = { focus.clearFocus(); nav.push(Route.Memorise) },
                 )
             }
             item("scope") {
@@ -192,7 +193,7 @@ fun HomeScreen(
     }
 }
 
-/** The ink header: brand row, search (when open) and today's name as one compact card. */
+/** The hero header: brand row, search (when open) and today's name as one compact card. */
 @Composable
 private fun Header(
     today: DivineName,
@@ -202,6 +203,7 @@ private fun Header(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onOpenToday: () -> Unit,
+    onMemorise: () -> Unit,
 ) {
     val p = palette
     Column(Modifier.fillMaxWidth().background(p.hero)) {
@@ -233,8 +235,10 @@ private fun Header(
             enter = expandVertically(tween(AppMotion.FAST, easing = AppMotion.easeOut)) + fadeIn(tween(AppMotion.FAST)),
             exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
         ) {
-            Reveal(60, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                TodayCard(today, onOpenToday)
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                Reveal(60) { TodayCard(today, onOpenToday) }
+                Spacer(Modifier.height(10.dp))
+                Reveal(110) { MemoriseRow(onMemorise) }
             }
         }
 
@@ -264,6 +268,33 @@ private fun TodayCard(today: DivineName, onOpen: () -> Unit) {
             Txt(today.english, style(rs(14f), p.heroMuted), maxLines = 1)
         }
         AppIcon(Glyph.ChevronRight, p.heroMuted, 22.dp)
+    }
+}
+
+/** Memorise: how many Names are learned, as a thin gold bar, and a way in. */
+@Composable
+private fun MemoriseRow(onOpen: () -> Unit) {
+    val p = palette
+    val learned = Settings.learned.size
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(AppRadius.card)).background(p.onHero.copy(alpha = .07f))
+            .pressable(onOpen, description = "Memorise the 99 Names, $learned learned")
+            .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(Glyph.Book, p.logoInk, 22.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Txt("Memorise the 99", style(15.sp, p.onHero, FontWeight.Bold), maxLines = 1)
+            Spacer(Modifier.height(6.dp))
+            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(p.onHero.copy(alpha = .12f))) {
+                Box(Modifier.fillMaxWidth(learned / 99f).height(3.dp).clip(RoundedCornerShape(50)).background(p.logoInk))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Txt("$learned/99", style(13.sp, p.heroMuted, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"))
+        Spacer(Modifier.width(4.dp))
+        AppIcon(Glyph.ChevronRight, p.heroMuted, 20.dp)
     }
 }
 

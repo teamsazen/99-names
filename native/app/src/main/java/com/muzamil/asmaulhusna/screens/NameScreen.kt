@@ -86,7 +86,7 @@ fun NameScreen(route: Route.Name) {
         pager.animateScrollToPage(pager.currentPage + delta, animationSpec = tween(AppMotion.PAGE, easing = AppMotion.drawer))
     }
 
-    StatusBarIcons(lightIcons = true)
+    StatusBarIcons(lightIcons = p.dark)
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -95,11 +95,15 @@ fun NameScreen(route: Route.Name) {
         ) {
             CircleButton(Glyph.Back, "Back", onHero = true) { nav.pop() }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Progress(name.number) }
+            CircleButton(Glyph.Share, "Share as picture", onHero = true, iconSize = 19.dp) {
+                Actions.shareName(context, name, p)
+            }
+            Spacer(Modifier.width(8.dp))
             CircleButton(Glyph.Copy, "Copy", onHero = true, iconSize = 19.dp) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 Actions.copy(
                     context, name.transliteration,
-                    "${name.number}. ${name.arabic}\n${name.transliteration} — ${name.english}\n${name.urdu}\n\n${name.explanation}",
+                    "${name.number}. ${name.arabic}\n${name.transliteration} — ${name.english}\n${name.urdu}",
                 )
                 Toast.show("Copied ${name.transliteration}")
             }
@@ -151,8 +155,9 @@ private fun Progress(number: Int) {
 @Composable
 private fun NamePage(name: DivineName, heroKey: String) {
     val p = palette
+    val nav = LocalNavigator.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = r(20f))) {
-        // Ink hero continuing seamlessly from the header.
+        // Hero continuing seamlessly from the header.
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)).background(p.hero)
                 .padding(start = 24.dp, end = 24.dp, bottom = r(30f)),
@@ -183,9 +188,12 @@ private fun NamePage(name: DivineName, heroKey: String) {
                     })
                     Spacer(Modifier.height(20.dp))
                 }
-                GroupedSection("Reflection", labelColor = p.accent, rows = listOf {
-                    Txt(name.explanation, style(17.sp, p.body, lineHeight = 27.sp), Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp))
-                })
+                val total = Settings.tasbeeh[name.number] ?: 0
+                PillButton(
+                    if (total > 0) "Tasbeeh · ${"%,d".format(total)}" else "Tasbeeh",
+                    { nav.push(Route.Tasbeeh(name)) },
+                    Modifier.fillMaxWidth(), glyph = Glyph.Beads,
+                )
             }
         }
     }
