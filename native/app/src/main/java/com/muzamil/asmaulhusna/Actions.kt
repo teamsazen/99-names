@@ -7,6 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.FileProvider
+import com.muzamil.asmaulhusna.data.DivineName
+import com.muzamil.asmaulhusna.data.slug
+import com.muzamil.asmaulhusna.ui.Palette
+import java.io.File
 
 /** Share, rate, other apps and website pages: plain intents, no extra libraries. */
 object Actions {
@@ -18,6 +23,31 @@ object Actions {
         Analytics.log("share_app")
         val text = "99 Names - Asmaul Husna\nhttps://play.google.com/store/apps/details?id=$PACKAGE"
         start(context, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+    }
+
+    /**
+     * Shares a Name as a picture (NameImage) with a short caption and its page on the
+     * website. The picture is written to the cache and handed out through FileProvider.
+     */
+    fun shareName(context: Context, name: DivineName, palette: Palette) {
+        Analytics.log("share_name", "number" to name.number)
+        val uri = runCatching {
+            val dir = File(context.cacheDir, "share").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            val file = File(dir, "99-names-${name.number}-${name.slug}.png")
+            file.outputStream().use { NameImage.draw(context, name, palette).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+        }.getOrNull()
+        val text = "${name.transliteration} (${name.arabic}): ${name.english}\n$SITE/names/${name.slug}"
+        val send = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, text)
+        if (uri != null) {
+            send.setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            send.clipData = ClipData.newRawUri(name.transliteration, uri)
+        } else {
+            send.setType("text/plain")
+        }
+        start(context, Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
     fun rate(context: Context) {
