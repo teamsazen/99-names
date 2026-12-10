@@ -30,8 +30,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Above the Flutter app's 1.0.0+2, so it updates in place.
-        versionCode = 4
-        versionName = "2.0.1"
+        versionCode = 5
+        versionName = "2.1.0"
         // Analytics stays off in debug builds.
         manifestPlaceholders["analyticsEnabled"] = "false"
     }
