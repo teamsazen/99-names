@@ -19,7 +19,7 @@ const unquote = (s) => s.slice(1, -1).replace(/\\(.)/g, '$1');
 
 const kotlin = await readFile(path.join(here, '..', 'native/app/src/main/java/com/muzamil/asmaulhusna/data/Names.kt'), 'utf8');
 const entry = new RegExp(
-  String.raw`DivineName\(\s*(\d+),\s*(${literal}),\s*(${literal}),\s*(${literal}),\s*(${literal}),\s*(${literal}),?\s*\)`,
+  String.raw`DivineName\(\s*(\d+),\s*(${literal}),\s*(${literal}),\s*(${literal}),\s*(${literal}),?\s*\)`,
   'g',
 );
 const names = [...kotlin.matchAll(entry)].map((m) => ({
@@ -28,7 +28,6 @@ const names = [...kotlin.matchAll(entry)].map((m) => ({
   transliteration: unquote(m[3]),
   english: unquote(m[4]),
   urdu: unquote(m[5]),
-  reflection: unquote(m[6]),
 }));
 if (names.length !== 99) throw new Error(`Expected 99 names in Names.kt, found ${names.length}`);
 
@@ -53,7 +52,6 @@ const grid = names
   <a class="tr" href="${n.path}">${esc(n.transliteration)}</a>
   <span class="en">${esc(n.english)}</span>
   <span class="ur" lang="ur" dir="rtl">${esc(n.urdu)}</span>
-  <span class="rf">${esc(n.reflection)}</span>
 </li>`,
   )
   .join('\n');
@@ -111,7 +109,7 @@ for (const [i, n] of names.entries()) {
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'DefinedTerm', name: n.transliteration, alternateName: n.arabic,
-      description: `${n.english}. ${n.reflection}`, termCode: String(n.number), url,
+      description: `${n.english}. ${n.urdu}`, termCode: String(n.number), url,
       inDefinedTermSet: { '@type': 'DefinedTermSet', name: '99 Names of Allah (Asmaul Husna)', url: `${SITE}/#names` },
     },
     {
@@ -122,9 +120,9 @@ for (const [i, n] of names.entries()) {
   ].map((data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`).join('\n');
   const fill = {
     TITLE: `${n.transliteration} meaning: ${n.english} · 99 Names of Allah`,
-    DESC: clip(`${n.transliteration} (${n.english}) is Name ${n.number} of the 99 Names of Allah: its Arabic, transliteration, English and Urdu meaning, and a short reflection. ${n.reflection}`, 160),
+    DESC: clip(`${n.transliteration} (${n.english}) is Name ${n.number} of the 99 Names of Allah: its Arabic, transliteration, and English and Urdu meanings.`, 160),
     URL: url, CSSV: cssv, JSV: jsv, LD: ld, SYMBOLS: symbols, HEADER: header, FOOTER: footer,
-    N: n.number, AR: n.arabic, TR: n.transliteration, EN: n.english, UR: n.urdu, RF: n.reflection,
+    N: n.number, AR: n.arabic, TR: n.transliteration, EN: n.english, UR: n.urdu,
     PREV_URL: prev.path, PREV_N: prev.number, PREV_TR: prev.transliteration, PREV_EN: prev.english,
     NEXT_URL: next.path, NEXT_N: next.number, NEXT_TR: next.transliteration, NEXT_EN: next.english,
   };

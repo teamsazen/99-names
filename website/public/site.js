@@ -80,7 +80,7 @@
   syncPhones();
   setTimeout(() => document.querySelector('.hero-phones')?.classList.add('settled'), 2000);
 
-  // Search the 99 Names; tap a Name to show its reflection (its name links to its page).
+  // Search the 99 Names (each name links to its page).
   const q = document.getElementById('q');
   const cards = [...document.querySelectorAll('.name')];
   const empty = document.getElementById('empty');
@@ -94,7 +94,6 @@
     }
     empty.hidden = shown > 0;
   });
-  for (const c of cards) c.addEventListener('click', (e) => { if (!e.target.closest('a')) c.classList.toggle('open'); });
 
   // Privacy page: highlight the section being read in the contents list.
   const tocLinks = [...document.querySelectorAll('.toc a')];
