@@ -32,7 +32,9 @@ literals = [m.replace('\\"', '"') for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', 
 web_text = "".join(p.read_text(encoding="utf-8") for p in (root / "website" / "src").glob("*.html"))
 
 ascii_ = "".join(chr(c) for c in range(0x20, 0x7F))
-latin = ascii_ + "".join(sorted({c for c in kotlin if 0x80 <= ord(c) < 0x600})) + "—’…©°"
+# Every non-Arabic character in the app's text (·, —, ∞…) for Google Sans.
+arabic_block = lambda c: 0x0600 <= ord(c) <= 0x08FF or 0xFB50 <= ord(c) <= 0xFEFF
+latin = ascii_ + "".join(sorted({c for c in kotlin if ord(c) >= 0x80 and not arabic_block(c) and c.isprintable()})) + "—’…©°"
 
 # Arabic: the letters and marks of the 99 Names (the field after the number).
 names_kt = (root / "native/app/src/main/java/com/muzamil/asmaulhusna/data/Names.kt").read_text(encoding="utf-8")
@@ -40,7 +42,9 @@ arabic = "".join(re.findall(r'DivineName\(\s*\d+,\s*"([^"]*)"', names_kt)) + " "
 
 # Urdu strings are the ones using Urdu-only letters (ے ہ ی ک گ ں ٹ ڈ ڑ ھ).
 urdu_letters = "[ےہیکگںٹڈڑھ]"
-urdu_app = [s for s in literals if re.search(urdu_letters, s)]
+# Every Name's Urdu meaning counts even without those letters (غالب, سچا, وارث…).
+urdu_names = re.findall(r'DivineName\(\s*\d+,(?:\s*"[^"]*",){3}\s*"([^"]*)"', names_kt)
+urdu_app = urdu_names + [s for s in literals if re.search(urdu_letters, s) and s not in urdu_names]
 urdu_web = re.findall(r'lang="ur"[^>]*>([^<]+)<', web_text)
 
 
@@ -135,3 +139,9 @@ subset_chars(harmattan, arabic, web_fonts / "harmattan.woff2", "woff2")
 nastaleeq = src / "JameelNooriNastaleeq.ttf"
 subset_shaped(nastaleeq, urdu_app, app_fonts / "nastaleeq.ttf")
 subset_shaped(nastaleeq, urdu_app + urdu_web, web_fonts / "nastaleeq.ttf")
+
+# Every character the app draws in Urdu must be in the trimmed font.
+cmap = TTFont(str(app_fonts / "nastaleeq.ttf")).getBestCmap()
+missing = sorted({c for s in urdu_app for c in s if not c.isspace() and ord(c) not in cmap})
+if missing:
+    sys.exit(f"nastaleeq.ttf is missing {''.join(missing)}")
