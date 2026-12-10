@@ -5,20 +5,23 @@
   <p><a href="https://play.google.com/store/apps/details?id=com.muzamil.asmaulhusna"><img src=".github/readme/google-play.svg" alt="Get it on Google Play" width="220" height="60"></a></p>
 </div>
 
-The 99 beautiful names of Allah, each in Arabic with its transliteration, its
-meaning in English and Urdu, and a short reflection. Works fully offline: no
+The 99 beautiful names of Allah, each in Arabic with its transliteration and its
+meaning in English and Urdu. Works fully offline: no
 account, no ads, and only about 2 MB.
 
 ## Features
 
 - **Every Name in Arabic**, with transliteration and its meaning in English and
   Urdu (in Nastaleeq)
-- **A short reflection** on each Name
-- **Name of the day**: the same Name for everyone, through all 99 in turn
+- **Name of the day**: the same Name for everyone, through all 99 in turn, with
+  a daily reminder at the time you choose and a home screen widget
+- **Share a Name as a picture**, ready for WhatsApp or Instagram
+- **Tasbeeh counter** for every Name: 33, 99, 100 or without a target
+- **Memorise the 99** with flashcards, and see how many you have learned
 - **Search** in English, Urdu or Arabic, or by number
 - **Favourites**: tap the heart to keep a Name on its own shelf
 - **Make it yours**: choose what each card shows and how large the Arabic is
-- **Light, dark or system theme**
+- **Light, dark or system theme**, and a choice of four app icons
 - **Fully offline**, no account, no ads, about 2 MB · Android 7.0 and up
 
 ## Trusted sources
