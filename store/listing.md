@@ -1,6 +1,6 @@
-# Play Store listing: 99 Names – Asmaul Husna 2.0.1
+# Play Store listing: 99 Names – Asmaul Husna 2.1.1
 
-Package `com.muzamil.asmaulhusna` · versionCode 4 · versionName 2.0.1 (the native Kotlin app
+Package `com.muzamil.asmaulhusna` · versionCode 6 · versionName 2.1.1 (the native Kotlin app
 in `native/`, signed with the same upload key as 1.0.0).
 
 ## Privacy policy URL
@@ -24,7 +24,7 @@ The 99 Names of Allah in Arabic, with English & Urdu meanings. Works offline.
 ## Full description (max 4000)
 
 ```
-99 Names brings you the 99 Beautiful Names of Allah in a calm, simple app that you can open anytime, anywhere. Each Name is shown in clear Arabic with full harakat, with its transliteration, English meaning, Urdu meaning and a short reflection.
+99 Names brings you the 99 Beautiful Names of Allah in a calm, simple app that you can open anytime, anywhere. Each Name is shown in clear Arabic with full harakat, with its transliteration and English and Urdu meanings.
 
 "To Allah belong the most beautiful names, so call upon Him by them." (Al-A'raf 7:180)
 
@@ -41,11 +41,14 @@ FROM TRUSTED SOURCES
 A NEW NAME EVERY DAY
 • The Name of the day greets you each time you open the app
 • The same Name for everyone, through all 99 in turn
+• Optional daily reminders and a Name of the day home screen widget
 
-LEARN AND REFLECT
-• A page for every Name, with a short reflection
+LEARN AND REMEMBER
+• A page for every Name, with English and Urdu meanings
 • Swipe to the next or previous Name
-• Copy any Name with its meanings to share with family and friends
+• Copy any Name with its meanings, or share it as a picture
+• Practise memorising the Names and keep track of those you know
+• Use the built-in tasbeeh counter for your daily remembrance
 
 FIND ANY NAME QUICKLY
 • Search by transliteration, English or Urdu meaning, Arabic or number
@@ -58,9 +61,11 @@ MADE FOR YOU
 • Light and dark themes, or follow your phone's setting
 • Choose what each card shows: transliteration, English meaning, Urdu meaning
 • Make the Arabic larger or smaller to suit your eyes
+• Larger system text uses a clear single-column layout
+• Choose your favourite app icon
 
 LIGHT, PRIVATE AND OFFLINE
-• A small download of about 2 MB
+• A lightweight download
 • Every Name works without internet
 • No account, no sign-up and no ads
 • Your favourites and settings stay on your phone
@@ -69,6 +74,19 @@ Whether you are memorising the 99 Names, teaching them to your children or simpl
 ```
 
 ## Release notes, en-US (max 500)
+
+2.1.1:
+
+```
+A calmer, clearer design for your daily reading.
+• A refreshed Name of the day card
+• Beautiful gold Arabic text and cleaner spacing
+• Larger buttons and easier-to-use controls
+• Full names and meanings without cut-off text
+• A single-column layout for larger system text
+• Refined light and dark themes
+Your favourites and settings stay with you.
+```
 
 2.0.1:
 
