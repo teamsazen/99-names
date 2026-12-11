@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,24 +43,24 @@ fun NameGridCard(name: DivineName, modifier: Modifier = Modifier, onClick: () ->
     val p = palette
     val favourite = Settings.isFavourite(name.number)
     val heart by animateFloatAsState(if (favourite) 1f else 0f, tween(AppMotion.FAST), label = "fav")
-    Card(modifier.height(r(200f)), onClick = onClick) {
+    Card(modifier.fillMaxHeight().heightIn(min = r(200f)), onClick = onClick) {
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NumberRing(name.number, 30.dp)
                 Spacer(Modifier.weight(1f))
                 AppIcon(Glyph.HeartFilled, p.accent, 16.dp, Modifier.alpha(heart))
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                FitTxt(name.arabic, arabicStyle(rs(32f) * Settings.arabicScale, p.title), Modifier.hero("all-${name.number}"))
+            Box(Modifier.heightIn(min = r(96f)).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                FitTxt(name.arabic, arabicStyle(rs(32f) * Settings.arabicScale, p.accent), Modifier.hero("all-${name.number}"))
             }
             if (Settings.showTransliteration) {
-                Txt(name.transliteration, style(rs(15.5f), p.title, FontWeight.Bold, letterSpacing = (-.3).sp, align = TextAlign.Center), Modifier.fillMaxWidth(), maxLines = 1)
+                Txt(name.transliteration, style(rs(15.5f), p.title, FontWeight.Bold, letterSpacing = (-.3).sp, align = TextAlign.Center), Modifier.fillMaxWidth())
             }
             if (Settings.showEnglish) {
                 Spacer(Modifier.height(2.dp))
-                Txt(name.english, style(rs(12.5f), p.muted, align = TextAlign.Center), Modifier.fillMaxWidth(), maxLines = 1)
+                Txt(name.english, style(rs(12.5f), p.muted, align = TextAlign.Center), Modifier.fillMaxWidth())
             } else if (Settings.showUrdu) {
-                Txt(name.urdu, urduStyle(rs(18f), p.muted), Modifier.fillMaxWidth(), maxLines = 1)
+                Txt(name.urdu, urduStyle(rs(18f), p.muted), Modifier.fillMaxWidth())
             }
         }
     }

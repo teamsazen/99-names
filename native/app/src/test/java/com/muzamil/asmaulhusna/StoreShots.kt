@@ -7,6 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalInspectionMode
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -41,6 +45,15 @@ class StoreShots {
     }
 
     @Test fun homeLight() = shot("home-light", false) { HomeScreen() }
+    @Test fun homeLargeText() = shot("home-large-text", false) {
+        val configuration = Configuration(LocalConfiguration.current).apply { fontScale = 1.5f }
+        CompositionLocalProvider(
+            LocalConfiguration provides configuration,
+            LocalDensity provides Density(LocalDensity.current.density, 1.5f),
+        ) { HomeScreen() }
+    }
+    @Test fun searchEmpty() = shot("search-empty", false) { HomeScreen(initialQuery = "zzzz") }
+    @Test fun searchLongMeaning() = shot("search-long-meaning", true) { HomeScreen(initialQuery = "85") }
     @Test fun homeDark() = shot("home-dark", true) { HomeScreen() }
     @Test fun nameLight() = shot("name-light", false) { NameScreen(Route.Name(names, 0, "all")) }
     @Test fun nameDark() = shot("name-dark", true) { NameScreen(Route.Name(names, 46, "all")) }

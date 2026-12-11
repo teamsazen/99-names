@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -71,12 +74,12 @@ import com.muzamil.asmaulhusna.ui.AppRadius
 import com.muzamil.asmaulhusna.ui.CircleButton
 import com.muzamil.asmaulhusna.ui.GlassBar
 import com.muzamil.asmaulhusna.ui.Glyph
+import com.muzamil.asmaulhusna.ui.rowButton
 import com.muzamil.asmaulhusna.ui.Reveal
 import com.muzamil.asmaulhusna.ui.SegmentedControl
 import com.muzamil.asmaulhusna.ui.FitTxt
 import com.muzamil.asmaulhusna.ui.Txt
 import com.muzamil.asmaulhusna.ui.arabicStyle
-import com.muzamil.asmaulhusna.ui.glow
 import com.muzamil.asmaulhusna.ui.palette
 import com.muzamil.asmaulhusna.ui.pressable
 import com.muzamil.asmaulhusna.ui.r
@@ -112,7 +115,8 @@ fun HomeScreen(
     val q = normalizeForSearch(query)
     val list = names.filter { (!favouritesOnly || it.number in favs) && (q.isEmpty() || it.matches(q)) }
     val today = remember { nameOfTheDay() }
-    val side = r(16f)
+    val side = 16.dp
+    val columns = if (LocalConfiguration.current.fontScale >= 1.4f) 1 else 2
 
     fun open(from: List<DivineName>, index: Int, prefix: String) {
         focus.clearFocus()
@@ -164,13 +168,13 @@ fun HomeScreen(
             if (list.isEmpty()) {
                 item("empty") { EmptyState(favouritesOnly && query.isEmpty()) }
             } else {
-                items(list.chunked(2), key = { row -> "g${row.first().number}" }) { row ->
+                items(list.chunked(columns), key = { row -> "g${row.first().number}" }) { row ->
                     Row(
-                        Modifier.padding(horizontal = side).padding(bottom = 12.dp),
+                        Modifier.padding(horizontal = side).padding(bottom = 12.dp).height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         row.forEach { n -> NameGridCard(n, Modifier.weight(1f)) { open(list, list.indexOf(n), "all") } }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                        if (row.size < columns) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -214,8 +218,8 @@ private fun Header(
             AppLogo(34.dp, AppRadius.icon)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Txt("99 Names", style(18.sp, p.onHero, FontWeight.Bold, letterSpacing = (-.3).sp))
-                Txt("Asmaul Husna", style(12.5.sp, p.heroMuted))
+                Txt("99 Names", style(18.sp, p.onHero, FontWeight.Bold, letterSpacing = (-.3).sp), maxLines = 1)
+                Txt("Asmaul Husna", style(12.5.sp, p.heroMuted), maxLines = 1)
             }
             CircleButton(if (searching) Glyph.Close else Glyph.Search, if (searching) "Close search" else "Search", onHero = true, onClick = onSearch)
             Spacer(Modifier.width(8.dp))
@@ -236,9 +240,9 @@ private fun Header(
             exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
         ) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                Reveal(60) { TodayCard(today, onOpenToday) }
-                Spacer(Modifier.height(10.dp))
-                Reveal(110) { MemoriseRow(onMemorise) }
+                TodayCard(today, onOpenToday)
+                Spacer(Modifier.height(8.dp))
+                MemoriseRow(onMemorise)
             }
         }
 
@@ -247,27 +251,35 @@ private fun Header(
     }
 }
 
-/** Today's name in one line: gold Arabic, its name and meaning, and a way in. */
+/** A daily reading card: quiet context, generous Arabic, then the meaning. */
 @Composable
 private fun TodayCard(today: DivineName, onOpen: () -> Unit) {
     val p = palette
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(AppRadius.card)).background(p.onHero.copy(alpha = .07f))
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(AppRadius.card))
+            .background(p.surface)
+            .border(1.dp, p.border, RoundedCornerShape(AppRadius.card))
             .pressable(onOpen, description = "Name of the day: ${today.transliteration}")
-            .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(20.dp),
     ) {
-        Box(Modifier.size(r(96f)).glow(p.logoInk, .2f).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-            FitTxt(today.arabic, arabicStyle(rs(30f) * Settings.arabicScale, p.logoInk), Modifier.hero("day-${today.number}"))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Txt("NAME OF THE DAY", style(11.sp, p.accent, FontWeight.Bold, letterSpacing = 1.2.sp), Modifier.weight(1f))
+            Txt("${today.number} / 99", style(12.sp, p.muted, FontWeight.Medium).copy(fontFeatureSettings = "tnum"))
         }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Txt("NAME OF THE DAY · ${today.number}", style(11.sp, p.logoInk, FontWeight.Bold, letterSpacing = 1.2.sp))
-            Spacer(Modifier.height(3.dp))
-            Txt(today.transliteration, style(rs(20f), p.onHero, FontWeight.Bold, letterSpacing = (-.4).sp), maxLines = 1)
-            Txt(today.english, style(rs(14f), p.heroMuted), maxLines = 1)
+        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+            FitTxt(today.arabic, arabicStyle(rs(42f) * Settings.arabicScale, p.accent), Modifier.hero("day-${today.number}"))
         }
-        AppIcon(Glyph.ChevronRight, p.heroMuted, 22.dp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Txt(today.transliteration, style(22.sp, p.title, FontWeight.Bold, letterSpacing = (-.4).sp))
+                Spacer(Modifier.height(4.dp))
+                Txt(today.english, style(14.sp, p.muted))
+            }
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.size(36.dp).clip(CircleShape).background(p.accentDeep), contentAlignment = Alignment.Center) {
+                AppIcon(Glyph.ChevronRight, p.accent, 20.dp)
+            }
+        }
     }
 }
 
@@ -277,8 +289,8 @@ private fun MemoriseRow(onOpen: () -> Unit) {
     val p = palette
     val learned = Settings.learned.size
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(AppRadius.card)).background(p.onHero.copy(alpha = .07f))
-            .pressable(onOpen, description = "Memorise the 99 Names, $learned learned")
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(AppRadius.tile))
+            .rowButton(onOpen)
             .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -340,7 +352,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
         }
         AnimatedVisibility(value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
             Box(
-                Modifier.padding(end = 10.dp).size(26.dp).clip(CircleShape).background(p.onHero.copy(alpha = .14f))
+                Modifier.size(48.dp).clip(CircleShape)
                     .pressable({ onChange("") }, description = "Clear search"),
                 contentAlignment = Alignment.Center,
             ) { AppIcon(Glyph.Close, p.onHero, 14.dp) }

@@ -282,7 +282,7 @@ fun CircleButton(glyph: Glyph, description: String, onHero: Boolean = false, ico
     val p = palette
     Box(
         Modifier
-            .size(42.dp)
+            .size(48.dp)
             .pressable(onClick, .9f, description)
             .then(if (!onHero && !p.dark) Modifier.shadow(1.dp, CircleShape, ambientColor = p.shadow, spotColor = p.shadow) else Modifier)
             .clip(CircleShape)
@@ -316,7 +316,7 @@ fun HeartButton(favourite: Boolean, onHero: Boolean = false, onToggle: () -> Uni
         tween(AppMotion.FAST), label = "heart",
     )
     Box(
-        Modifier.size(42.dp).pressable({
+        Modifier.size(48.dp).pressable({
             if (!favourite) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 if (!still) go++
@@ -338,7 +338,7 @@ fun HeartButton(favourite: Boolean, onHero: Boolean = false, onToggle: () -> Uni
                 )
             }
         }
-        Box(Modifier.size(42.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
             val pop = 1f + .28f * sin(PI * e).toFloat()
             AppIcon(
                 if (favourite) Glyph.HeartFilled else Glyph.Heart,
@@ -419,14 +419,14 @@ fun GlassBar(
             .padding(horizontal = 16.dp),
     ) {
         Row(Modifier.fillMaxWidth().align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(92.dp)) { leading?.invoke() }
+            Box(Modifier.width(104.dp)) { leading?.invoke() }
             Txt(
                 title,
                 style(16.sp, p.title, FontWeight.Bold, letterSpacing = (-.2).sp, align = TextAlign.Center),
                 Modifier.weight(1f).alpha(t),
                 maxLines = 1,
             )
-            Row(Modifier.width(92.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { trailing?.invoke(this) }
+            Row(Modifier.width(104.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { trailing?.invoke(this) }
         }
     }
 }

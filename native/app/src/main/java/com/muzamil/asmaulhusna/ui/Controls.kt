@@ -79,14 +79,14 @@ fun <T> SegmentedControl(
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
-    height: Dp = 40.dp,
+    height: Dp = 54.dp,
     background: androidx.compose.ui.graphics.Color = palette.surfaceRaised,
     thumb: androidx.compose.ui.graphics.Color = if (palette.dark) palette.border else palette.surface,
     segment: @Composable (T, Boolean) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     BoxWithConstraints(
-        Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(11.dp)).background(background).padding(3.dp),
+        Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(AppRadius.tile)).background(background).padding(3.dp),
     ) {
         val w = maxWidth / options.size
         val index = options.indexOf(selected).coerceAtLeast(0)
@@ -127,7 +127,7 @@ fun AppSlider(value: Float, min: Float, max: Float, steps: Int, onChange: (Float
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
     var drag by remember { mutableStateOf<Float?>(null) } // finger position as 0..1 while dragging
-    BoxWithConstraints(modifier.fillMaxWidth().height(36.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(48.dp)) {
         val thumb = 26.dp
         val half = with(density) { (thumb / 2).toPx() }
         val trackPx = constraints.maxWidth - 2 * half
